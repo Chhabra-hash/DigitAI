@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Handwritten Digit &amp; Word Recognition | DNN + TrOCR</title>
+  <meta name="description" content="AI-powered handwritten digit, letter, and word recognition system built with TensorFlow Keras DNN, TrOCR Handwriting Transformer, Flask backend, and interactive canvas.">
+  
+  <!-- Modern Typography (Inter & Outfit) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="#home" class="nav-brand">
+        <div class="brand-icon">
+          <i class="fa-solid fa-brain"></i>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">DigitAI</span>
+          <span class="brand-sub">DNN + Handwriting OCR</span>
+        </div>
+      </a>
+      
+      <nav class="nav-menu" id="navMenu">
+        <a href="#home" class="nav-link active"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="#workspace" class="nav-link"><i class="fa-solid fa-pen-nib"></i> Predict</a>
+        <a href="#how-it-works" class="nav-link"><i class="fa-solid fa-diagram-project"></i> How It Works</a>
+        <a href="#model-info" class="nav-link"><i class="fa-solid fa-chart-line"></i> Model Info</a>
+        <a href="#about" class="nav-link"><i class="fa-solid fa-graduation-cap"></i> About</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="nav-badge" id="modelStatusBadge">
+          <span class="status-dot"></span>
+          <span class="status-text">Model Ready (97.57% Acc)</span>
+        </div>
+        <button class="theme-toggle-btn" id="themeToggleBtn" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero-section" id="home">
+      <div class="hero-glow"></div>
+      <div class="hero-container">
+        <div class="hero-content">
+          <div class="badge-pill">
+            <i class="fa-solid fa-microchip"></i> MNIST DNN &bull; TrOCR Handwriting Transformer
+          </div>
+          <h1 class="hero-title">
+            Intelligent Handwritten <span class="gradient-text">Digit &amp; Word Recognition</span>
+          </h1>
+          <p class="hero-description">
+            Experience real-time AI computer vision. Draw single digits (0–9), letters (A–Z), multi-digit numbers, or full handwritten words (like <em>sar</em>) on our digital canvas or upload an image.
+          </p>
+          <div class="hero-actions">
+            <a href="#workspace" class="btn btn-primary btn-lg" id="btnHeroDraw">
+              <i class="fa-solid fa-pen-fancy"></i> Start Drawing
+            </a>
+            <a href="#workspace" class="btn btn-secondary btn-lg" id="btnHeroUpload">
+              <i class="fa-solid fa-cloud-arrow-up"></i> Upload an Image
+            </a>
+          </div>
+
+          <div class="hero-metrics-bar">
+            <div class="metric-item">
+              <div class="metric-val" id="heroAccVal">97.57%</div>
+              <div class="metric-lbl">MNIST Test Accuracy</div>
+            </div>
+            <div class="metric-divider"></div>
+            <div class="metric-item">
+              <div class="metric-val">0–9 &amp; A–Z</div>
+              <div class="metric-lbl">Digits, Letters &amp; Words</div>
+            </div>
+            <div class="metric-divider"></div>
+            <div class="metric-item">
+              <div class="metric-val">Dual Engine</div>
+              <div class="metric-lbl">Keras DNN + TrOCR</div>
+            </div>
+            <div class="metric-divider"></div>
+            <div class="metric-item">
+              <div class="metric-val">4 Modes</div>
+              <div class="metric-lbl">Auto, Word, Digit, Multi</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workspace Section: Drawing & Upload + Live Prediction -->
+    <section class="workspace-section" id="workspace">
+      <div class="section-container">
+        <div class="section-header">
+          <span class="section-tag">Interactive AI Testing</span>
+          <h2 class="section-title">Draw or Upload Digits, Letters &amp; Words</h2>
+          <p class="section-subtitle">Use Smart Auto mode for seamless single-digit, letter, and word recognition, or pick a specialized engine mode below.</p>
+        </div>
+
+        <!-- Recognition Mode Selector -->
+        <div class="mode-selector-bar" id="modeSelectorBar" role="group" aria-label="Recognition Mode">
+          <button type="button" class="mode-pill active" data-mode="auto" title="Automatically detects single digits, letters, and full words">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Smart Auto (Digits + Words)
+          </button>
+          <button type="button" class="mode-pill" data-mode="word" title="TrOCR Handwriting Transformer for full words and letters">
+            <i class="fa-solid fa-font"></i> Word / Text (TrOCR)
+          </button>
+          <button type="button" class="mode-pill" data-mode="digit" title="Original 10-class MNIST DNN for single digits 0-9">
+            <i class="fa-solid fa-hashtag"></i> Single Digit (MNIST DNN)
+          </button>
+          <button type="button" class="mode-pill" data-mode="multi_digit" title="Segments and classifies multi-digit numbers like 2026">
+            <i class="fa-solid fa-list-ol"></i> Multi-Digit (DNN)
+          </button>
+        </div>
+
+        <div class="workspace-grid">
+          <!-- Input Card (Canvas & Upload Tabs) -->
+          <div class="card input-card">
+            <div class="card-tabs">
+              <button class="tab-btn active" id="tabCanvasBtn">
+                <i class="fa-solid fa-paintbrush"></i> Digital Canvas
+              </button>
+              <button class="tab-btn" id="tabUploadBtn">
+                <i class="fa-solid fa-image"></i> Upload Image
+              </button>
+            </div>
+
+            <!-- TAB 1: CANVAS DRAWING -->
+            <div class="tab-content active" id="canvasTabContent">
+              <div class="canvas-toolbar">
+                <div class="tool-group">
+                  <label for="brushSize" class="tool-label">Brush:</label>
+                  <input type="range" id="brushSize" min="6" max="28" value="12" class="brush-slider">
+                  <span id="brushSizeLabel" class="brush-indicator">12px</span>
+                </div>
+                <div class="tool-group">
+                  <button type="button" class="tool-icon-btn active" id="penToolBtn" title="Pen Tool">
+                    <i class="fa-solid fa-pen"></i> Pen
+                  </button>
+                  <button type="button" class="tool-icon-btn" id="eraserToolBtn" title="Eraser Tool">
+                    <i class="fa-solid fa-eraser"></i> Eraser
+                  </button>
+                  <button type="button" class="tool-icon-btn" id="canvasSurfaceBtn" title="Switch Dark Chalkboard / Light Paper">
+                    <i class="fa-solid fa-circle-half-stroke"></i> Paper
+                  </button>
+                </div>
+              </div>
+
+              <div class="canvas-toolbar secondary-toolbar">
+                <div class="tool-group">
+                  <span class="tool-label">Samples:</span>
+                  <div class="sample-chips">
+                    <button class="sample-chip" data-sample="sar" title="Draw sample word 'sar'">sar</button>
+                    <button class="sample-chip" data-sample="2026" title="Draw sample number '2026'">2026</button>
+                    <button class="sample-chip" data-sample="A" title="Draw sample letter 'A'">A</button>
+                    <button class="sample-chip" data-sample="7" title="Draw sample digit '7'">7</button>
+                    <button class="sample-chip" data-sample="3" title="Draw sample digit '3'">3</button>
+                    <button class="sample-chip" data-sample="0" title="Draw sample digit '0'">0</button>
+                  </div>
+                </div>
+                <label class="auto-predict-toggle" title="Automatically predict shortly after drawing">
+                  <input type="checkbox" id="autoPredictToggle">
+                  <span>Auto-Predict</span>
+                </label>
+              </div>
+
+              <div class="canvas-wrapper wide-canvas" id="canvasWrapper">
+                <canvas id="digitCanvas" width="520" height="220"></canvas>
+                <div class="canvas-grid-overlay"></div>
+                <div class="canvas-placeholder" id="canvasPlaceholder">
+                  <i class="fa-solid fa-pen"></i>
+                  <span id="canvasPlaceholderText">Draw a digit, letter, or word (e.g. "sar")</span>
+                </div>
+              </div>
+
+              <div class="canvas-controls">
+                <button class="btn btn-outline" id="clearCanvasBtn" title="Clear canvas">
+                  <i class="fa-solid fa-trash-can"></i> Clear
+                </button>
+                <button class="btn btn-outline" id="undoCanvasBtn" title="Undo last stroke">
+                  <i class="fa-solid fa-rotate-left"></i> Undo
+                </button>
+                <button class="btn btn-primary btn-predict" id="predictCanvasBtn">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i> Predict
+                </button>
+              </div>
+
+              <p class="input-tip">
+                <i class="fa-solid fa-circle-info"></i> <strong>Pro Tip:</strong> Write letters or words left-to-right with slight spacing between characters for crisp recognition.
+              </p>
+            </div>
+
+            <!-- TAB 2: IMAGE UPLOAD -->
+            <div class="tab-content" id="uploadTabContent">
+              <div class="upload-dropzone" id="dropZone">
+                <input type="file" id="fileInput" accept="image/png, image/jpeg, image/jpg, image/bmp, image/webp" class="file-input-hidden">
+                <div class="dropzone-content" id="dropzoneEmpty">
+                  <div class="dropzone-icon">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                  </div>
+                  <h4 class="dropzone-title">Drag &amp; drop your handwriting image here</h4>
+                  <p class="dropzone-desc">Supports PNG, JPG, JPEG, BMP, WEBP (Max 5MB)</p>
+                  <button type="button" class="btn btn-secondary btn-sm" id="browseFileBtn">
+                    <i class="fa-solid fa-folder-open"></i> Browse Files
+                  </button>
+                </div>
+
+                <div class="upload-preview-wrapper hidden" id="uploadPreviewWrapper">
+                  <img id="uploadPreviewImg" alt="Uploaded Digit Preview" class="upload-preview-image">
+                  <div class="upload-file-info">
+                    <span id="uploadFileName" class="file-name">filename.png</span>
+                    <span id="uploadFileSize" class="file-size">12 KB</span>
+                  </div>
+                  <button type="button" class="btn btn-outline btn-sm" id="removeFileBtn">
+                    <i class="fa-solid fa-xmark"></i> Replace Image
+                  </button>
+                </div>
+              </div>
+
+              <div class="canvas-controls">
+                <button class="btn btn-primary btn-predict" id="predictUploadBtn" disabled>
+                  <i class="fa-solid fa-wand-magic-sparkles"></i> Predict Uploaded Image
+                </button>
+              </div>
+
+              <p class="input-tip">
+                <i class="fa-solid fa-circle-info"></i> <strong>Upload Note:</strong> Both scanned paper (black on white) and chalkboard photos (white on dark) are automatically normalized.
+              </p>
+            </div>
+          </div>
+
+          <!-- Prediction Result Card -->
+          <div class="card result-card" id="resultCard">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i class="fa-solid fa-chart-simple"></i> Prediction Analysis
+              </h3>
+              <span class="status-indicator-badge" id="inferenceStatus">Awaiting Input</span>
+            </div>
+
+            <div class="result-body">
+              <!-- Initial Empty State -->
+              <div class="empty-state" id="emptyState">
+                <div class="empty-state-icon">
+                  <i class="fa-solid fa-robot"></i>
+                </div>
+                <h4>No Prediction Yet</h4>
+                <p>Draw a digit, letter, or word (like <strong>sar</strong>) on the canvas or upload an image and click <strong>Predict</strong>.</p>
+              </div>
+
+              <!-- Loading State -->
+              <div class="loading-state hidden" id="loadingState">
+                <div class="loading-spinner"></div>
+                <h4>Analyzing Handwriting...</h4>
+                <p>Preprocessing strokes &amp; running neural inference</p>
+              </div>
+
+              <!-- Active Prediction Content -->
+              <div class="prediction-content hidden" id="predictionContent">
+                <div class="prediction-top-grid">
+                  <!-- Main Result Box -->
+                  <div class="predicted-digit-box">
+                    <span class="box-label" id="resultBoxLabel">PREDICTED OUTPUT</span>
+                    <div class="big-digit" id="predictedDigitDisplay">7</div>
+                    <div class="confidence-pill" id="confidenceDisplay">98.5% Confidence</div>
+                    <div class="engine-tag" id="engineTagDisplay">MNIST DNN</div>
+                  </div>
+
+                  <!-- Preprocessed Preview -->
+                  <div class="preprocessed-preview-box">
+                    <span class="box-label" id="previewBoxLabel">PREPROCESSED INPUT</span>
+                    <div class="preview-img-frame" id="previewImgFrame">
+                      <img id="preprocessedImgDisplay" src="" alt="Preprocessed Image Preview">
+                    </div>
+                    <span class="tensor-note" id="tensorNoteDisplay">Centered &bull; Aspect Normalized</span>
+                  </div>
+                </div>
+
+                <!-- Segmented Characters Breakdown (for Multi-Digit / Numeric Words) -->
+                <div class="segments-section hidden" id="segmentsSection">
+                  <div class="prob-header">
+                    <span class="prob-title">Segmented Characters</span>
+                    <span class="prob-sum" id="segmentsCountLabel">0 Chars</span>
+                  </div>
+                  <div class="segments-strip" id="segmentsStrip"></div>
+                </div>
+
+                <!-- Probability Distribution Histogram (when 10-class DNN probabilities available) -->
+                <div class="probabilities-section" id="probabilitiesSection">
+                  <div class="prob-header">
+                    <span class="prob-title">Digit Class Probabilities (Softmax Output)</span>
+                    <span class="prob-sum">10 Classes</span>
+                  </div>
+                  <div class="prob-bars-list" id="probBarsList">
+                    <!-- Populated dynamically via JavaScript -->
+                  </div>
+                </div>
+
+                <div class="result-actions">
+                  <button class="btn btn-secondary btn-block" id="tryAgainBtn">
+                    <i class="fa-solid fa-rotate"></i> Try Another Input
+                  </button>
+                </div>
+              </div>
+
+              <!-- Friendly Error Alert -->
+              <div class="alert-box error hidden" id="errorAlert">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <div class="alert-text" id="errorMessage">An error occurred.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Session Prediction History -->
+        <div class="card history-card" id="historyCard">
+          <div class="card-header">
+            <h3 class="card-title">
+              <i class="fa-solid fa-clock-rotate-left"></i> Prediction History
+            </h3>
+            <div class="history-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="exportHistoryBtn" disabled>
+                <i class="fa-solid fa-file-csv"></i> Export CSV
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="clearHistoryBtn" disabled>
+                <i class="fa-solid fa-trash"></i> Clear
+              </button>
+            </div>
+          </div>
+          <div class="history-body" id="historyList">
+            <p class="history-empty">No predictions recorded yet in this session.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="workflow-section" id="how-it-works">
+      <div class="section-container">
+        <div class="section-header text-center">
+          <span class="section-tag">End-to-End Pipeline</span>
+          <h2 class="section-title">How The System Recognizes Digits &amp; Words</h2>
+          <p class="section-subtitle">A dual-engine computer vision workflow supporting both isolated digits and unconstrained handwritten words.</p>
+        </div>
+
+        <div class="workflow-grid">
+          <div class="workflow-step">
+            <div class="step-num">01</div>
+            <div class="step-icon"><i class="fa-solid fa-signature"></i></div>
+            <h3 class="step-title">Image Acquisition</h3>
+            <p class="step-desc">Captures HTML5 canvas strokes (with pen, eraser, and paper/chalkboard modes) or uploaded PNG, JPG, BMP, and WEBP images.</p>
+          </div>
+
+          <div class="workflow-step">
+            <div class="step-num">02</div>
+            <div class="step-icon"><i class="fa-solid fa-crop-simple"></i></div>
+            <h3 class="step-title">Layout &amp; Centering</h3>
+            <p class="step-desc">Detects background polarity, denoises margins, segments multi-character regions, and applies MNIST center-of-mass alignment.</p>
+          </div>
+
+          <div class="workflow-step">
+            <div class="step-num">03</div>
+            <div class="step-icon"><i class="fa-solid fa-network-wired"></i></div>
+            <h3 class="step-title">Smart Model Routing</h3>
+            <p class="step-desc">Routes single/multi-digit numbers to the 4-layer Keras DNN (784&rarr;128&rarr;64&rarr;10) and words or letters to the TrOCR Transformer.</p>
+          </div>
+
+          <div class="workflow-step">
+            <div class="step-num">04</div>
+            <div class="step-icon"><i class="fa-solid fa-square-poll-horizontal"></i></div>
+            <h3 class="step-title">Confidence &amp; Export</h3>
+            <p class="step-desc">Displays recognized digits/words, confidence scores, Softmax class bars, character segments, and downloadable CSV history.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Model Architecture & Performance Section -->
+    <section class="model-section" id="model-info">
+      <div class="section-container">
+        <div class="section-header text-center">
+          <span class="section-tag">Deep Learning Architecture</span>
+          <h2 class="section-title">Model Specifications &amp; Measured Metrics</h2>
+          <p class="section-subtitle">Real performance metrics calculated on 10,000 MNIST test samples alongside TrOCR handwritten text recognition.</p>
+        </div>
+
+        <div class="specs-grid">
+          <div class="spec-card">
+            <div class="spec-icon"><i class="fa-solid fa-layer-group"></i></div>
+            <div class="spec-title">Digit DNN Architecture</div>
+            <div class="spec-val">Input(784) &rarr; Dense(128, ReLU) &rarr; Dense(64, ReLU) &rarr; Output(10, Softmax)</div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-icon"><i class="fa-solid fa-spell-check"></i></div>
+            <div class="spec-title">Word &amp; Letter Engine</div>
+            <div class="spec-val">Microsoft TrOCR-Small-Handwritten (IAM Vision-Encoder-Decoder)</div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-icon"><i class="fa-solid fa-sliders"></i></div>
+            <div class="spec-title">Optimizer &amp; Loss</div>
+            <div class="spec-val">Adam Optimizer &bull; Sparse Categorical Cross-Entropy</div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-icon"><i class="fa-solid fa-bullseye"></i></div>
+            <div class="spec-title">MNIST Test Accuracy</div>
+            <div class="spec-val highlight-metric" id="specAccuracy">97.57% (Loss: 0.0944)</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-header">
+              <h4 class="chart-title"><i class="fa-solid fa-chart-line"></i> Training &amp; Validation Curves</h4>
+              <span class="chart-badge">10 Epochs</span>
+            </div>
+            <div class="chart-image-wrapper">
+              <img src="/static/images/training_metrics.png" alt="Training Accuracy and Loss Graph" class="analytics-img">
+            </div>
+            <p class="chart-caption">Training and validation accuracy and loss over 10 training epochs with Adam optimizer.</p>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <h4 class="chart-title"><i class="fa-solid fa-table-cells"></i> Test Confusion Matrix</h4>
+              <span class="chart-badge">10,000 Samples</span>
+            </div>
+            <div class="chart-image-wrapper">
+              <img src="/static/images/confusion_matrix.png" alt="MNIST Test Confusion Matrix" class="analytics-img">
+            </div>
+            <p class="chart-caption">Detailed per-digit classification breakdown across all test set instances.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About & College Submission Section -->
+    <section class="about-section" id="about">
+      <div class="section-container">
+        <div class="about-grid">
+          <div class="about-text">
+            <span class="section-tag">Academic &amp; Real-World Ready</span>
+            <h2 class="section-title">About This Project</h2>
+            <p>
+              This application integrates a TensorFlow/Keras Deep Neural Network trained on MNIST with a Vision-Encoder-Decoder Transformer (TrOCR) for handwritten words and characters, served through a Flask REST API and modern web UI.
+            </p>
+            <div class="features-list">
+              <div class="feature-item">
+                <i class="fa-solid fa-circle-check"></i>
+                <span><strong>Local Offline Inference:</strong> Runs completely locally with zero external API keys.</span>
+              </div>
+              <div class="feature-item">
+                <i class="fa-solid fa-circle-check"></i>
+                <span><strong>Multi-Mode Recognition:</strong> Single digits, multi-digit numbers, single letters, and full words.</span>
+              </div>
+              <div class="feature-item">
+                <i class="fa-solid fa-circle-check"></i>
+                <span><strong>Automated Testing:</strong> Complete pytest suite for backend APIs, segmentation, and preprocessing.</span>
+              </div>
+              <div class="feature-item">
+                <i class="fa-solid fa-circle-check"></i>
+                <span><strong>Interactive Extras:</strong> Live auto-predict, eraser, paper/chalkboard toggle, dark mode, and CSV export.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="docs-card">
+            <h3 class="docs-card-title"><i class="fa-solid fa-book-open"></i> Project Documentation</h3>
+            <p>The repository includes comprehensive resources for your college viva and documentation review:</p>
+            <ul class="docs-list">
+              <li>
+                <i class="fa-regular fa-file-lines"></i>
+                <div>
+                  <strong>Project Report</strong>
+                  <span>Standard academic format with Mermaid architecture diagrams</span>
+                </div>
+              </li>
+              <li>
+                <i class="fa-solid fa-circle-question"></i>
+                <div>
+                  <strong>Viva Questions &amp; Answers</strong>
+                  <span>30+ foundational &amp; advanced questions for faculty interviews</span>
+                </div>
+              </li>
+              <li>
+                <i class="fa-solid fa-terminal"></i>
+                <div>
+                  <strong>Comprehensive README</strong>
+                  <span>Setup, virtualenv, training, testing, and troubleshooting steps</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="brand-icon"><i class="fa-solid fa-brain"></i></div>
+          <span class="brand-title">Handwritten Digit &amp; Word Recognition System</span>
+        </div>
+        <p class="footer-desc">
+          Powered by TensorFlow Keras DNN, HuggingFace TrOCR, Flask REST API, and HTML5 Canvas.
+        </p>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; Academic &amp; AI Demonstration &bull; Powered by Deep Learning &amp; Computer Vision</p>
+        <div class="footer-tech-stack">
+          <span>Python 3.12</span> &bull; <span>TensorFlow</span> &bull; <span>TrOCR</span> &bull; <span>Flask</span> &bull; <span>Vanilla JS</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Main JavaScript File -->
+  <script src="/static/js/script.js"></script>
+</body>
+</html>
