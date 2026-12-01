@@ -120,7 +120,7 @@ def evaluate_model(model_path: str = "model/digit_model.keras", metrics_path: st
     print(f"[INFO] Updated evaluation metrics saved to: {metrics_path}")
 
     # Plot Confusion Matrix
-    cm_plot_path = os.path.join("static", "images", "confusion_matrix.png")
+    cm_plot_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend", "static", "images", "confusion_matrix.png"))
     plot_confusion_matrix(cm, [str(i) for i in range(10)], cm_plot_path)
 
     return test_loss, test_acc, per_class_acc

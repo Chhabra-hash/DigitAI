@@ -18,12 +18,18 @@ from utils.image_processing import (
     preprocess_for_ocr,
 )
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+FRONTEND_DIR = os.path.abspath(os.path.join(BASE_DIR, "..", "frontend"))
+
 # App configuration
-app = Flask(__name__)
+app = Flask(
+    __name__,
+    template_folder=os.path.join(FRONTEND_DIR, "templates"),
+    static_folder=os.path.join(FRONTEND_DIR, "static"),
+)
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # 5 MB max upload limit
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "bmp", "webp"}
 
-BASE_DIR = os.path.dirname(__file__)
 MODEL_PATH = os.path.join(BASE_DIR, "model", "digit_model.keras")
 METRICS_PATH = os.path.join(BASE_DIR, "model", "evaluation_metrics.json")
 TROCR_MODEL_NAME = "microsoft/trocr-small-handwritten"

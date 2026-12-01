@@ -100,7 +100,7 @@ def train_model(epochs: int = 10, batch_size: int = 64, val_split: float = 0.1, 
     model_path = os.path.join(model_dir, "digit_model.keras")
     history_path = os.path.join(model_dir, "training_history.json")
     metrics_path = os.path.join(model_dir, "evaluation_metrics.json")
-    plot_path = os.path.join("static", "images", "training_metrics.png")
+    plot_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend", "static", "images", "training_metrics.png"))
 
     print("[INFO] Loading MNIST dataset from Keras...")
     (x_train, y_train), (x_test, y_test) = keras.datasets.mnist.load_data()
